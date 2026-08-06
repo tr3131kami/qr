@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>バーコード / 2Dコード スキャナー</title>
+    <!-- html5-qrcode ライブラリの読み込み -->
+    <script src="https://unpkg.com/html5-qrcode"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            padding: 20px;
+            background-color: #f4f4f9;
+        }
+        #reader {
+            width: 100%;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+        #result {
+            margin-top: 20px;
+            padding: 15px;
+            border: 1px solid #ccc;
+            background-color: #fff;
+            word-break: break-all;
+            border-radius: 8px;
+        }
+    </style>
+</head>
+<body>
+
+    <h2>バーコード / 2Dコード スキャナー</h2>
+    <div id="reader"></div>
+    
+    <h3>読み取り結果</h3>
+    <div id="result">コードをカメラにかざしてください...</div>
+
+    <script>
+        // 画像に示されたすべてのフォーマット（QR, 2D, 1Dバーコード）を指定
+        const formatsToSupport = [
+            Html5QrcodeSupportedFormats.QR_CODE,
+            Html5QrcodeSupportedFormats.DATA_MATRIX,
+            Html5QrcodeSupportedFormats.PDF_417,
+            Html5QrcodeSupportedFormats.AZTEC,
+            Html5QrcodeSupportedFormats.EAN_13,
+            Html5QrcodeSupportedFormats.EAN_8,
+            Html5QrcodeSupportedFormats.UPC_E,
+            Html5QrcodeSupportedFormats.UPC_A,
+            Html5QrcodeSupportedFormats.CODE_128,
+            Html5QrcodeSupportedFormats.CODE_93,
+            Html5QrcodeSupportedFormats.CODE_39,
+            Html5QrcodeSupportedFormats.CODABAR,
+            Html5QrcodeSupportedFormats.ITF
+        ];
+
+        const html5QrcodeScanner = new Html5QrcodeScanner(
+            "reader", 
+            { 
+                fps: 10, 
+                qrbox: { width: 250, height: 250 },
+                formatsToSupport: formatsToSupport
+            },
+            /* verbose= */ false
+        );
+
+        function onScanSuccess(decodedText, decodedResult) {
+            // 読み取り成功時の処理
+            document.getElementById('result').innerHTML = `
+                <strong>読み取り成功:</strong> ${decodedText}<br>
+                <small>フォーマット: ${decodedResult.result.format.formatName}</small>
+            `;
+        }
+
+        function onScanFailure(error) {
+            // スキャン中のフレーム未検出エラー（通常は無視してOK）
+        }
+
+        html5QrcodeScanner.render(onScanSuccess, onScanFailure);
+    </script>
+</body>
+</html>
